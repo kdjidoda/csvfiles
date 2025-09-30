@@ -1,0 +1,281 @@
+# Kreiraj glavnu mapu
+$projectName = "KorisniciCSV"
+New-Item -ItemType Directory -Path $projectName -Force | Out-Null
+Set-Location $projectName
+
+# Program.cs
+@"
+using System;
+using System.Windows.Forms;
+
+namespace KorisniciCSV
+{
+    internal static class Program
+    {
+        [STAThread]
+        static void Main()
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new Form1());
+        }
+    }
+}
+"@ | Out-File -Encoding UTF8 Program.cs
+
+# User.cs
+@"
+namespace KorisniciCSV
+{
+    public class User
+    {
+        public string Ime { get; set; }
+        public string Prezime { get; set; }
+        public int GodinaRodenja { get; set; }
+        public string Email { get; set; }
+
+        public override string ToString()
+        {
+            return $""{Ime},{Prezime},{GodinaRodenja},{Email}"";
+        }
+    }
+}
+"@ | Out-File -Encoding UTF8 User.cs
+
+# Form1.cs
+@"
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+
+namespace KorisniciCSV
+{
+    public partial class Form1 : Form
+    {
+        private List<User> korisnici = new List<User>();
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnDodaj_Click(object sender, EventArgs e)
+        {
+            string ime = txtIme.Text.Trim();
+            string prezime = txtPrezime.Text.Trim();
+            string godinaText = txtGodina.Text.Trim();
+            string email = txtEmail.Text.Trim();
+
+            if (string.IsNullOrEmpty(ime) || string.IsNullOrEmpty(prezime) ||
+                string.IsNullOrEmpty(godinaText) || string.IsNullOrEmpty(email))
+            {
+                MessageBox.Show(""Sva polja moraju biti popunjena!"");
+                return;
+            }
+
+            if (!int.TryParse(godinaText, out int godina) || godina < 1900 || godina > DateTime.Now.Year)
+            {
+                MessageBox.Show(""Godina rođenja nije ispravna!"");
+                return;
+            }
+
+            if (!IsValidEmail(email))
+            {
+                MessageBox.Show(""E-mail adresa nije ispravna!"");
+                return;
+            }
+
+            korisnici.Add(new User
+            {
+                Ime = ime,
+                Prezime = prezime,
+                GodinaRodenja = godina,
+                Email = email
+            });
+
+            MessageBox.Show(""Korisnik dodan u listu!"");
+
+            txtIme.Clear();
+            txtPrezime.Clear();
+            txtGodina.Clear();
+            txtEmail.Clear();
+        }
+
+        private void btnSpremi_Click(object sender, EventArgs e)
+        {
+            if (korisnici.Count == 0)
+            {
+                MessageBox.Show(""Nema korisnika za spremiti!"");
+                return;
+            }
+
+            string path = ""korisnici.csv"";
+            using (StreamWriter sw = new StreamWriter(path))
+            {
+                sw.WriteLine(""Ime,Prezime,GodinaRođenja,E-mail"");
+                foreach (var k in korisnici)
+                {
+                    sw.WriteLine(k.ToString());
+                }
+            }
+
+            MessageBox.Show(""Podaci su uspješno spremljeni u CSV datoteku!"");
+        }
+
+        private bool IsValidEmail(string email)
+        {
+            string pattern = @""^[^@\s]+@[^@\s]+\.[^@\s]+$"";
+            return Regex.IsMatch(email, pattern);
+        }
+    }
+}
+"@ | Out-File -Encoding UTF8 Form1.cs
+
+# Form1.Designer.cs
+@"
+namespace KorisniciCSV
+{
+    partial class Form1
+    {
+        private System.ComponentModel.IContainer components = null;
+        private System.Windows.Forms.Label lblIme;
+        private System.Windows.Forms.Label lblPrezime;
+        private System.Windows.Forms.Label lblGodina;
+        private System.Windows.Forms.Label lblEmail;
+        private System.Windows.Forms.TextBox txtIme;
+        private System.Windows.Forms.TextBox txtPrezime;
+        private System.Windows.Forms.TextBox txtGodina;
+        private System.Windows.Forms.TextBox txtEmail;
+        private System.Windows.Forms.Button btnDodaj;
+        private System.Windows.Forms.Button btnSpremi;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        private void InitializeComponent()
+        {
+            this.lblIme = new System.Windows.Forms.Label();
+            this.lblPrezime = new System.Windows.Forms.Label();
+            this.lblGodina = new System.Windows.Forms.Label();
+            this.lblEmail = new System.Windows.Forms.Label();
+            this.txtIme = new System.Windows.Forms.TextBox();
+            this.txtPrezime = new System.Windows.Forms.TextBox();
+            this.txtGodina = new System.Windows.Forms.TextBox();
+            this.txtEmail = new System.Windows.Forms.TextBox();
+            this.btnDodaj = new System.Windows.Forms.Button();
+            this.btnSpremi = new System.Windows.Forms.Button();
+            this.SuspendLayout();
+            // 
+            // lblIme
+            // 
+            this.lblIme.AutoSize = true;
+            this.lblIme.Location = new System.Drawing.Point(30, 30);
+            this.lblIme.Name = ""lblIme"";
+            this.lblIme.Size = new System.Drawing.Size(27, 13);
+            this.lblIme.TabIndex = 0;
+            this.lblIme.Text = ""Ime:"";
+            // 
+            // lblPrezime
+            // 
+            this.lblPrezime.AutoSize = true;
+            this.lblPrezime.Location = new System.Drawing.Point(30, 70);
+            this.lblPrezime.Name = ""lblPrezime"";
+            this.lblPrezime.Size = new System.Drawing.Size(47, 13);
+            this.lblPrezime.TabIndex = 1;
+            this.lblPrezime.Text = ""Prezime:"";
+            // 
+            // lblGodina
+            // 
+            this.lblGodina.AutoSize = true;
+            this.lblGodina.Location = new System.Drawing.Point(30, 110);
+            this.lblGodina.Name = ""lblGodina"";
+            this.lblGodina.Size = new System.Drawing.Size(85, 13);
+            this.lblGodina.TabIndex = 2;
+            this.lblGodina.Text = ""Godina rođenja:"";
+            // 
+            // lblEmail
+            // 
+            this.lblEmail.AutoSize = true;
+            this.lblEmail.Location = new System.Drawing.Point(30, 150);
+            this.lblEmail.Name = ""lblEmail"";
+            this.lblEmail.Size = new System.Drawing.Size(38, 13);
+            this.lblEmail.TabIndex = 3;
+            this.lblEmail.Text = ""E-mail:"";
+            // 
+            // txtIme
+            // 
+            this.txtIme.Location = new System.Drawing.Point(150, 27);
+            this.txtIme.Name = ""txtIme"";
+            this.txtIme.Size = new System.Drawing.Size(200, 20);
+            this.txtIme.TabIndex = 4;
+            // 
+            // txtPrezime
+            // 
+            this.txtPrezime.Location = new System.Drawing.Point(150, 67);
+            this.txtPrezime.Name = ""txtPrezime"";
+            this.txtPrezime.Size = new System.Drawing.Size(200, 20);
+            this.txtPrezime.TabIndex = 5;
+            // 
+            // txtGodina
+            // 
+            this.txtGodina.Location = new System.Drawing.Point(150, 107);
+            this.txtGodina.Name = ""txtGodina"";
+            this.txtGodina.Size = new System.Drawing.Size(200, 20);
+            this.txtGodina.TabIndex = 6;
+            // 
+            // txtEmail
+            // 
+            this.txtEmail.Location = new System.Drawing.Point(150, 147);
+            this.txtEmail.Name = ""txtEmail"";
+            this.txtEmail.Size = new System.Drawing.Size(200, 20);
+            this.txtEmail.TabIndex = 7;
+            // 
+            // btnDodaj
+            // 
+            this.btnDodaj.Location = new System.Drawing.Point(150, 190);
+            this.btnDodaj.Name = ""btnDodaj"";
+            this.btnDodaj.Size = new System.Drawing.Size(90, 30);
+            this.btnDodaj.TabIndex = 8;
+            this.btnDodaj.Text = ""Dodaj korisnika"";
+            this.btnDodaj.UseVisualStyleBackColor = true;
+            this.btnDodaj.Click += new System.EventHandler(this.btnDodaj_Click);
+            // 
+            // btnSpremi
+            // 
+            this.btnSpremi.Location = new System.Drawing.Point(260, 190);
+            this.btnSpremi.Name = ""btnSpremi"";
+            this.btnSpremi.Size = new System.Drawing.Size(90, 30);
+            this.btnSpremi.TabIndex = 9;
+            this.btnSpremi.Text = ""Spremi CSV"";
+            this.btnSpremi.UseVisualStyleBackColor = true;
+            this.btnSpremi.Click += new System.EventHandler(this.btnSpremi_Click);
+            // 
+            // Form1
+            // 
+            this.ClientSize = new System.Drawing.Size(400, 250);
+            this.Controls.Add(this.btnSpremi);
+            this.Controls.Add(this.btnDodaj);
+            this.Controls.Add(this.txtEmail);
+            this.Controls.Add(this.txtGodina);
+            this.Controls.Add(this.txtPrezime);
+            this.Controls.Add(this.txtIme);
+            this.Controls.Add(this.lblEmail);
+            this.Controls.Add(this.lblGodina);
+            this.Controls.Add(this.lblPrezime);
+            this.Controls.Add(this.lblIme);
+            this.Name = ""Form1"";
+            this.Text = ""Korisnici u CSV"";
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+    }
+}
+
